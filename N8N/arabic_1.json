@@ -1,0 +1,387 @@
+{
+  "name": "Arabic News Workflow (Task 9)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "arabic-news",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [560, 400],
+      "id": "webhook-arabic-news",
+      "name": "Webhook - Arabic News",
+      "webhookId": "arabic-news-webhook-001"
+    },
+    {
+      "parameters": {
+        "url": "https://www.maannews.net/rss",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [784, 200],
+      "id": "http-maan",
+      "name": "HTTP Request – Maan News"
+    },
+    {
+      "parameters": {
+        "url": "https://shehabnews.com/rss",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [784, 400],
+      "id": "http-shehab",
+      "name": "HTTP Request – Shehab News"
+    },
+    {
+      "parameters": {
+        "url": "https://www.alquds.com/ar/rss",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [784, 600],
+      "id": "http-alquds",
+      "name": "HTTP Request – Al-Quds"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "let xml = $json.data || $json.body || \"\";\n\nif (typeof xml === \"object\") {\n  xml = JSON.stringify(xml);\n}\n\nconst cleaned = xml\n  .replace(/&(?![a-zA-Z0-9#]+;)/g, \"&amp;\")\n  .replace(/<!\\[CDATA\\[[\\s\\S]*?\\]\\]>/g, match =>\n    match.replace(/<!\\[CDATA\\[|\\]\\]>/g, \"\")\n  )\n  .replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g, \"\")\n  .replace(/\\s+/g, \" \")\n  .trim();\n\nreturn { json: { data: cleaned } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1008, 200],
+      "id": "clean-maan",
+      "name": "Clean XML - Maan"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "let xml = $json.data || $json.body || \"\";\n\nif (typeof xml === \"object\") {\n  xml = JSON.stringify(xml);\n}\n\nconst cleaned = xml\n  .replace(/&(?![a-zA-Z0-9#]+;)/g, \"&amp;\")\n  .replace(/<!\\[CDATA\\[[\\s\\S]*?\\]\\]>/g, match =>\n    match.replace(/<!\\[CDATA\\[|\\]\\]>/g, \"\")\n  )\n  .replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g, \"\")\n  .replace(/\\s+/g, \" \")\n  .trim();\n\nreturn { json: { data: cleaned } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1008, 400],
+      "id": "clean-shehab",
+      "name": "Clean XML - Shehab"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "let xml = $json.data || $json.body || \"\";\n\nif (typeof xml === \"object\") {\n  xml = JSON.stringify(xml);\n}\n\nconst cleaned = xml\n  .replace(/&(?![a-zA-Z0-9#]+;)/g, \"&amp;\")\n  .replace(/<!\\[CDATA\\[[\\s\\S]*?\\]\\]>/g, match =>\n    match.replace(/<!\\[CDATA\\[|\\]\\]>/g, \"\")\n  )\n  .replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g, \"\")\n  .replace(/\\s+/g, \" \")\n  .trim();\n\nreturn { json: { data: cleaned } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1008, 600],
+      "id": "clean-alquds",
+      "name": "Clean XML - Al-Quds"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [1232, 200],
+      "id": "parse-maan",
+      "name": "Parse XML - Maan"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [1232, 400],
+      "id": "parse-shehab",
+      "name": "Parse XML - Shehab"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [1232, 600],
+      "id": "parse-alquds",
+      "name": "Parse XML - Al-Quds"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rss.channel.item",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [1456, 200],
+      "id": "split-maan",
+      "name": "Split Items - Maan"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rss.channel.item",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [1456, 400],
+      "id": "split-shehab",
+      "name": "Split Items - Shehab"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rss.channel.item",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [1456, 600],
+      "id": "split-alquds",
+      "name": "Split Items - Al-Quds"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [1680, 400],
+      "id": "merge-all",
+      "name": "Merge All Sources"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * تصفية الأخبار العربية حسب الكلمات المفتاحية:\n * - فلسطين\n * - الاحتلال الإسرائيلي\n * - الشعب الفلسطيني\n * - أخبار عاجلة\n */\n\nconst keywords = [\n  \"فلسطين\",\n  \"فلسطيني\",\n  \"غزة\",\n  \"الضفة\",\n  \"القدس\",\n  \"الاحتلال\",\n  \"إسرائيل\",\n  \"عاجل\",\n  \"breaking\",\n  \"شهيد\",\n  \"أسير\",\n  \"مقاومة\"\n];\n\nconst inputItems = $input.all();\n\nfunction normalize(text) {\n  if (!text) return \"\";\n  return text.toString().replace(/<[^>]+>/g, \" \").toLowerCase().trim();\n}\n\nconst filtered = inputItems.filter(item => {\n  const data = item.json;\n  const title = normalize(data.title || \"\");\n  const desc = normalize(data.description || \"\");\n  const combined = `${title} ${desc}`;\n  \n  return keywords.some(k => combined.includes(k.toLowerCase()));\n});\n\nreturn filtered.map(item => ({ json: item.json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1904, 400],
+      "id": "filter-arabic",
+      "name": "Filter Arabic News"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [2128, 400],
+      "id": "limit-five",
+      "name": "Limit to 5 Items"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [2352, 400],
+      "id": "respond-webhook",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook - Arabic News": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – Maan News",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request – Shehab News",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request – Al-Quds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – Maan News": {
+      "main": [
+        [
+          {
+            "node": "Clean XML - Maan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – Shehab News": {
+      "main": [
+        [
+          {
+            "node": "Clean XML - Shehab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – Al-Quds": {
+      "main": [
+        [
+          {
+            "node": "Clean XML - Al-Quds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean XML - Maan": {
+      "main": [
+        [
+          {
+            "node": "Parse XML - Maan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean XML - Shehab": {
+      "main": [
+        [
+          {
+            "node": "Parse XML - Shehab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean XML - Al-Quds": {
+      "main": [
+        [
+          {
+            "node": "Parse XML - Al-Quds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse XML - Maan": {
+      "main": [
+        [
+          {
+            "node": "Split Items - Maan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse XML - Shehab": {
+      "main": [
+        [
+          {
+            "node": "Split Items - Shehab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse XML - Al-Quds": {
+      "main": [
+        [
+          {
+            "node": "Split Items - Al-Quds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Items - Maan": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Items - Shehab": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Items - Al-Quds": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge All Sources": {
+      "main": [
+        [
+          {
+            "node": "Filter Arabic News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Arabic News": {
+      "main": [
+        [
+          {
+            "node": "Limit to 5 Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit to 5 Items": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
