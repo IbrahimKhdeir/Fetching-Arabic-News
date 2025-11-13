@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 📰 Arabic News Fetching & Editing System — n8n + Streamlit  
 **Author:** Ibrahim Khdier  
 **Project:** Fetch Arabic News
@@ -346,3 +347,6 @@ Click the **🔄 Fetch Arabic News** button in the Streamlit interface to trigge
 
 Developed by **[ibrahim khdair]**
 Streamlit × n8n Automation Project — 2025
+=======
+# Fetching-Arabic-News
+>>>>>>> 2984bc0d14dd46da0be991f5dbc950ccb597d8ea
